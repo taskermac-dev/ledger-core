@@ -1,6 +1,6 @@
 {
   "repo": "ledger-core",
-  "branch": "main",
+  "branch": "master",
   "coverage_pct": 85.3,
   "lines_to_cover": 22,
   "uncovered_lines": 3,
