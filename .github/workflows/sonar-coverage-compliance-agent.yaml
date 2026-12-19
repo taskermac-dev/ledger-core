@@ -1,0 +1,38 @@
+name: sonar-coverage-compliance-agent
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Set up the JVM
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install dependencies
+        run: mvn -B -ntp -DskipTests test-compile
+      - name: Test with coverage
+        run: |-
+          if [ -f pom.xml ]; then
+            mvn=mvn
+            [ -x ./mvnw ] && mvn=./mvnw
+            "$mvn" -B -ntp org.jacoco:jacoco-maven-plugin:0.8.12:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.12:report
+          elif [ -x ./gradlew ]; then
+            ./gradlew test jacocoTestReport
+          fi
+      - name: Analyze
+        uses: sonarsource/sonarqube-scan-action@d209202bc7d53ff1cc128f7f907dac145c9d6ae9 # v8
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
